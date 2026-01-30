@@ -1,13 +1,13 @@
 import React from 'react'
 import CustomDialog from 'components/dialog'
 import { useApplicationStore } from 'hooks/application'
-import TextField from '@material-ui/core/TextField'
-import Checkbox from '@material-ui/core/Checkbox'
+import TextField from '@mui/material/TextField'
+import Checkbox from '@mui/material/Checkbox'
 import { CURRENCY_CODES } from 'helpers/const'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import InputAdornment from '@material-ui/core/InputAdornment'
-import Grid from '@material-ui/core/Grid'
-import Input from '@material-ui/core/Input'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import InputAdornment from '@mui/material/InputAdornment'
+import Grid from '@mui/material/Grid'
+import Input from '@mui/material/Input'
 
 interface FinancialBoxProps {
   title: string
@@ -120,8 +120,8 @@ const FinancialBox: React.FC<FinancialBoxProps> = ({
                   data.growth
                     ? (data.growth * 100).toFixed(2)
                     : data.interestRate
-                    ? (data.interestRate * 100).toFixed(2)
-                    : 0
+                      ? (data.interestRate * 100).toFixed(2)
+                      : 0
                 }
                 onChange={(event: React.ChangeEvent<any>) =>
                   onGrowthChange(event.target.value === '' ? '' : Number(event.target.value) / 100)

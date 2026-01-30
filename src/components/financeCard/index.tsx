@@ -5,9 +5,9 @@ import {
   FinancialCardContent,
   FinancialCardFooter
 } from 'components/financeCard/style'
-import Tooltip from '@material-ui/core/Tooltip'
+import Tooltip from '@mui/material/Tooltip'
 import { icon } from 'assets'
-import { Skeleton } from '@material-ui/lab'
+import { Skeleton } from '@mui/lab'
 
 interface FinancialCardProps {
   name: string

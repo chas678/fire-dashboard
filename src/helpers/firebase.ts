@@ -1,9 +1,9 @@
-import * as firebase from 'firebase/app'
-import 'firebase/auth'
-import 'firebase/firestore'
-import 'firebase/functions'
-import 'firebase/storage'
-import 'firebase/analytics'
+import { initializeApp } from 'firebase/app'
+import { getAuth } from 'firebase/auth'
+import { getFirestore } from 'firebase/firestore'
+import { getFunctions } from 'firebase/functions'
+import { getStorage } from 'firebase/storage'
+import { getAnalytics } from 'firebase/analytics'
 
 const config = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -16,9 +16,9 @@ const config = {
   measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID
 }
 
-const app = firebase.initializeApp(config)
-export const auth = app.auth()
-export const storage = app.storage()
-export const db = app.firestore()
-export const functions = app.functions()
-export const analytics = firebase.analytics()
+const app = initializeApp(config)
+export const auth = getAuth(app)
+export const storage = getStorage(app)
+export const db = getFirestore(app)
+export const functions = getFunctions(app)
+export const analytics = getAnalytics(app)

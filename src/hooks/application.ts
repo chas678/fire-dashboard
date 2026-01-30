@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { db } from 'helpers/firebase'
+import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore'
 import {
   setAllInformation,
   setIncome,
@@ -12,7 +13,6 @@ import {
   setCommunityOptOut
 } from 'services/application'
 import { useAuthStore } from 'hooks/auth'
-import * as firebase from 'firebase/app'
 import { InvestmentObject, IncomeObject, ExpenseObject, LiabilityObject } from 'types'
 import { PMT } from 'helpers/utils'
 import {
@@ -58,66 +58,49 @@ export function useApplicationStore(): any {
     dispatch(
       setAllInformation({ age, communityOptOut, currency, expenses, income, investments, liabilities, loading: true })
     )
-    db.collection('user')
-      .doc(uid)
-      .get()
-      .then((doc) => {
-        if (doc.data()) {
-          const data = doc.data()
-          if (data) {
-            dispatch(setAllInformation({ ...data, loading: false }))
-          }
-        } else {
-          db.doc('user/' + uid)
-            .set({
-              signedUpDate: new Date(Date.now()).toISOString(),
-              currency: 'USD',
-              age: 35,
-              communityOptOut: true,
-              income: [incomeObject],
-              investments: [investmentObject, houseInvestmentObject],
-              expenses: [expenseObject, secondExpenseObject],
-              liabilities: [liabilitiesObject]
-            })
-            .then(() => {
-              dispatch(
-                setAllInformation({
-                  signedUpDate: new Date(Date.now()).toISOString(),
-                  currency: 'USD',
-                  age: 35,
-                  communityOptOut: true,
-                  income: [incomeObject],
-                  investments: [investmentObject, houseInvestmentObject],
-                  expenses: [expenseObject, secondExpenseObject],
-                  liabilities: [liabilitiesObject],
-                  loading: false
-                })
-              )
-            })
+    try {
+      const userDoc = await getDoc(doc(db, 'user', uid))
+      if (userDoc.exists()) {
+        const data = userDoc.data()
+        if (data) {
+          dispatch(setAllInformation({ ...data, loading: false }))
         }
-      })
-      .catch((error) => {
-        console.error(error)
-        signOut()
-      })
+      } else {
+        const initialData = {
+          signedUpDate: new Date(Date.now()).toISOString(),
+          currency: 'USD',
+          age: 35,
+          communityOptOut: true,
+          income: [incomeObject],
+          investments: [investmentObject, houseInvestmentObject],
+          expenses: [expenseObject, secondExpenseObject],
+          liabilities: [liabilitiesObject]
+        }
+        await setDoc(doc(db, 'user', uid), initialData)
+        dispatch(setAllInformation({ ...initialData, loading: false }))
+      }
+    } catch (error) {
+      console.error(error)
+      signOut()
+    }
   }
 
   const _setCurrency = (currency) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       currency: currency
     })
     dispatch(setCurrency({ currency }))
   }
 
   const _setCommunityOptOut = (optOut: boolean) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       communityOptOut: optOut
     })
     dispatch(setCommunityOptOut({ communityOptOut: optOut }))
   }
 
   const _setAge = (age) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       age: age
     })
     dispatch(setAge({ age }))
@@ -192,13 +175,9 @@ export function useApplicationStore(): any {
   }
 
   const addNewIncome = (newIncome: IncomeObject) => {
-    db.collection('user')
-      .doc(uid)
-      .update({
-        income: firebase.firestore.FieldValue.arrayUnion({
-          ...newIncome
-        })
-      })
+    updateDoc(doc(db, 'user', uid), {
+      income: arrayUnion({ ...newIncome })
+    })
 
     dispatch(
       setIncome({
@@ -208,13 +187,9 @@ export function useApplicationStore(): any {
   }
 
   const addNewInvestment = (investment: InvestmentObject) => {
-    db.collection('user')
-      .doc(uid)
-      .update({
-        investments: firebase.firestore.FieldValue.arrayUnion({
-          ...investment
-        })
-      })
+    updateDoc(doc(db, 'user', uid), {
+      investments: arrayUnion({ ...investment })
+    })
 
     dispatch(
       setInvestments({
@@ -224,13 +199,9 @@ export function useApplicationStore(): any {
   }
 
   const addNewLiability = (liability: LiabilityObject) => {
-    db.collection('user')
-      .doc(uid)
-      .update({
-        liabilities: firebase.firestore.FieldValue.arrayUnion({
-          ...liability
-        })
-      })
+    updateDoc(doc(db, 'user', uid), {
+      liabilities: arrayUnion({ ...liability })
+    })
 
     dispatch(
       setLiabilities({
@@ -240,7 +211,7 @@ export function useApplicationStore(): any {
   }
 
   const editLiabilityArray = (liabilityArray: Array<LiabilityObject>) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       liabilities: liabilityArray
     })
 
@@ -248,7 +219,7 @@ export function useApplicationStore(): any {
   }
 
   const editIncomeArray = (incomeArray: Array<IncomeObject>) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       income: incomeArray
     })
 
@@ -260,13 +231,9 @@ export function useApplicationStore(): any {
   }
 
   const addNewExpense = (expense: ExpenseObject) => {
-    db.collection('user')
-      .doc(uid)
-      .update({
-        expenses: firebase.firestore.FieldValue.arrayUnion({
-          ...expense
-        })
-      })
+    updateDoc(doc(db, 'user', uid), {
+      expenses: arrayUnion({ ...expense })
+    })
 
     dispatch(
       setExpenses({
@@ -276,7 +243,7 @@ export function useApplicationStore(): any {
   }
 
   const editExpenseArray = (expensesArray: Array<ExpenseObject>) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       expenses: expensesArray
     })
     dispatch(setExpenses({ expenses: expensesArray }))
@@ -287,7 +254,7 @@ export function useApplicationStore(): any {
   }
 
   const editInvestmentArray = (investmentsArray: Array<InvestmentObject>) => {
-    db.collection('user').doc(uid).update({
+    updateDoc(doc(db, 'user', uid), {
       investments: investmentsArray
     })
 
@@ -350,9 +317,20 @@ export function useApplicationStore(): any {
       let totalInvestment = newInvestments
       for (let k = 0; k < investments.length; k++) {
         const thisInvestment = investments[k]
-        totalInvestment +=
-          thisInvestment.amount *
-          Math.pow(1 + (thisInvestment.growth - (thisInvestment.fee ? thisInvestment.fee : 0)), i - thisYear)
+        let investmentStartDate = thisYear
+        if (thisInvestment.startDate && thisInvestment.startDate !== '') {
+          investmentStartDate = parseInt(thisInvestment.startDate)
+        }
+
+        // Only include this investment if we're at or past its start date
+        if (i >= investmentStartDate) {
+          totalInvestment +=
+            thisInvestment.amount *
+            Math.pow(
+              1 + (thisInvestment.growth - (thisInvestment.fee ? thisInvestment.fee : 0)),
+              i - investmentStartDate
+            )
+        }
       }
 
       // Calculate Total Liabilities

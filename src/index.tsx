@@ -1,29 +1,29 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 import * as serviceWorker from './serviceWorker'
 import { GlobalStyle } from './style'
 import RedirectHandler from 'components/redirectHandler'
-import { Router } from 'react-router'
-import { history } from 'helpers/history'
+import { BrowserRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import store from 'store'
 
 function App() {
   return (
-    <Router history={history}>
+    <BrowserRouter>
       <GlobalStyle />
       <RedirectHandler />
-    </Router>
+    </BrowserRouter>
   )
 }
 
-ReactDOM.render(
-  <React.StrictMode>
+const container = document.getElementById('root')
+const root = createRoot(container!)
+root.render(
+  <StrictMode>
     <Provider store={store}>
       <App />
     </Provider>
-  </React.StrictMode>,
-  document.getElementById('root')
+  </StrictMode>
 )
 
 // If you want your app to work offline and load faster, you can change

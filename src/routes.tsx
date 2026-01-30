@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Route, Switch, Redirect, withRouter } from 'react-router-dom'
+import { Route, Routes, Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from 'hooks/auth'
 import { ProtectedRoute, ProtectedRouteProps } from 'components/protectedRoute'
 
@@ -26,51 +26,113 @@ export const SIGNUP = '/signup'
 export const EXPENSES = '/expenses'
 export const HOME = '/'
 
-const Routes: React.FC = () => {
+const AppRoutes: React.FC = () => {
   const { uid } = useAuthStore()
+  const location = useLocation()
 
-  const defaultProtectedRouteProps: ProtectedRouteProps = {
+  const defaultProtectedRouteProps: Omit<ProtectedRouteProps, 'children'> = {
     isAuthenticated: uid !== undefined && uid !== null,
     isAllowed: true,
     restrictedPath: SIGNIN,
     authenticationPath: SIGNIN
   }
 
-  const altProtectedRouteProps: ProtectedRouteProps = {
+  const altProtectedRouteProps: Omit<ProtectedRouteProps, 'children'> = {
     isAuthenticated: uid === null || uid === undefined,
     isAllowed: true,
     restrictedPath: DASHBOARD,
     authenticationPath: DASHBOARD
   }
 
-  const path = window.location.pathname
+  const path = location.pathname
 
   return (
     <>
       {path === SIGNIN || path === SIGNUP || path === FORGOTPASSWORD || path === HOME ? null : <NavBar />}
-      <Switch>
-        <Route exact={true} path={HOME} component={Home} />
+      <Routes>
+        <Route path={HOME} element={<Home />} />
 
         {/* Authenticated Routes */}
-        <ProtectedRoute {...defaultProtectedRouteProps} exact={true} path={DASHBOARD} component={Dashboard} />
-        <ProtectedRoute {...defaultProtectedRouteProps} exact={true} path={INCOME} component={Income} />
-        <ProtectedRoute {...defaultProtectedRouteProps} exact={true} path={EXPENSES} component={Expenses} />
-        <ProtectedRoute {...defaultProtectedRouteProps} exact={true} path={SETTINGS} component={Settings} />
-        <ProtectedRoute {...defaultProtectedRouteProps} exact={true} path={INVESTMENTS} component={Investments} />
-        <ProtectedRoute {...defaultProtectedRouteProps} exact={true} path={LIABILITIES} component={Liabilities} />
+        <Route
+          path={DASHBOARD}
+          element={
+            <ProtectedRoute {...defaultProtectedRouteProps}>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={INCOME}
+          element={
+            <ProtectedRoute {...defaultProtectedRouteProps}>
+              <Income />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={EXPENSES}
+          element={
+            <ProtectedRoute {...defaultProtectedRouteProps}>
+              <Expenses />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={SETTINGS}
+          element={
+            <ProtectedRoute {...defaultProtectedRouteProps}>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={INVESTMENTS}
+          element={
+            <ProtectedRoute {...defaultProtectedRouteProps}>
+              <Investments />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={LIABILITIES}
+          element={
+            <ProtectedRoute {...defaultProtectedRouteProps}>
+              <Liabilities />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Non-Authenticated Routes */}
-        <ProtectedRoute {...altProtectedRouteProps} exact={true} path={SIGNIN} component={SignIn} />
-        <ProtectedRoute {...altProtectedRouteProps} exact={true} path={FORGOTPASSWORD} component={ForgotPassword} />
-        <ProtectedRoute {...altProtectedRouteProps} exact={true} path={SIGNUP} component={SignUp} />
+        <Route
+          path={SIGNIN}
+          element={
+            <ProtectedRoute {...altProtectedRouteProps}>
+              <SignIn />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={FORGOTPASSWORD}
+          element={
+            <ProtectedRoute {...altProtectedRouteProps}>
+              <ForgotPassword />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={SIGNUP}
+          element={
+            <ProtectedRoute {...altProtectedRouteProps}>
+              <SignUp />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Redirect if page isn't found */}
-        <Route>
-          <Redirect to={HOME} />
-        </Route>
-      </Switch>
+        <Route path="*" element={<Navigate to={HOME} replace />} />
+      </Routes>
     </>
   )
 }
 
-export default withRouter(Routes)
+export default AppRoutes

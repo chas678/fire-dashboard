@@ -1,17 +1,17 @@
 import React, { useState } from 'react'
 import { DashboardContainer, TitleRow } from 'style'
 import { useApplicationStore } from 'hooks/application'
-import InputLabel from '@material-ui/core/InputLabel'
-import MenuItem from '@material-ui/core/MenuItem'
-import FormHelperText from '@material-ui/core/FormHelperText'
-import FormControl from '@material-ui/core/FormControl'
-import Select from '@material-ui/core/Select'
+import InputLabel from '@mui/material/InputLabel'
+import MenuItem from '@mui/material/MenuItem'
+import FormHelperText from '@mui/material/FormHelperText'
+import FormControl from '@mui/material/FormControl'
+import Select from '@mui/material/Select'
 import { CURRENCY_CODES } from 'helpers/const'
-import TextField from '@material-ui/core/TextField'
+import TextField from '@mui/material/TextField'
 import { useAuthStore } from 'hooks/auth'
 import CustomDialog from 'components/dialog'
 import { auth } from 'helpers/firebase'
-import * as firebase from 'firebase'
+import { EmailAuthProvider, linkWithCredential } from 'firebase/auth'
 import MobileMenu from 'components/mobileMenu'
 
 const Settings: React.FC = () => {
@@ -26,8 +26,10 @@ const Settings: React.FC = () => {
 
   const confirmLinkAccount = async () => {
     try {
-      const credential = firebase.auth.EmailAuthProvider.credential(linkAccount.email, linkAccount.password)
-      await auth.currentUser?.linkWithCredential(credential)
+      const credential = EmailAuthProvider.credential(linkAccount.email, linkAccount.password)
+      if (auth.currentUser) {
+        await linkWithCredential(auth.currentUser, credential)
+      }
       alert(
         'Account link successful! A verification email has been to your email address. Please verify your email and login using these credentials next time.'
       )

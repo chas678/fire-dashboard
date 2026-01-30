@@ -1,4 +1,13 @@
 import { db, auth } from 'helpers/firebase'
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInAnonymously as firebaseSignInAnon,
+  sendPasswordResetEmail,
+  signOut,
+  sendEmailVerification
+} from 'firebase/auth'
+import { doc, setDoc } from 'firebase/firestore'
 import { IncomeObject, ExpenseObject, InvestmentObject, LiabilityObject } from 'types'
 
 // Initial State
@@ -8,10 +17,10 @@ let error: string | null = null
 
 export async function firebaseCreateUser(email: string, password: string) {
   try {
-    authObject = await auth.createUserWithEmailAndPassword(email, password)
+    authObject = await createUserWithEmailAndPassword(auth, email, password)
     authenticated = authObject.user === null ? false : true
     error = null
-  } catch (e) {
+  } catch (e: any) {
     error = e.message
   }
 
@@ -20,9 +29,9 @@ export async function firebaseCreateUser(email: string, password: string) {
 
 export async function firebaseSignIn(email: string, password: string) {
   try {
-    authObject = await auth.signInWithEmailAndPassword(email, password)
+    authObject = await signInWithEmailAndPassword(auth, email, password)
     authenticated = authObject.user === null ? false : true
-  } catch (e) {
+  } catch (e: any) {
     error = e.message
   }
 
@@ -31,9 +40,9 @@ export async function firebaseSignIn(email: string, password: string) {
 
 export async function firebaseSignInAnonymously() {
   try {
-    authObject = await auth.signInAnonymously()
+    authObject = await firebaseSignInAnon(auth)
     authenticated = authObject.user === null ? false : true
-  } catch (e) {
+  } catch (e: any) {
     error = e.message
   }
 
@@ -41,11 +50,11 @@ export async function firebaseSignInAnonymously() {
 }
 
 export async function firebaseResetPassword(email: string) {
-  await auth.sendPasswordResetEmail(email)
+  await sendPasswordResetEmail(auth, email)
 }
 
 export async function firebaseSignOut() {
-  await auth.signOut()
+  await signOut(auth)
 }
 
 export const incomeObject: IncomeObject = {
@@ -122,30 +131,27 @@ export async function firebaseCreateUserObject(response: any, callback: (r: any)
   const uid = response.authObject.user.uid
 
   try {
-    db.doc('user/' + uid)
-      .set({
-        signedUpDate: new Date(Date.now()).toISOString(),
-        currency: 'USD',
-        age: 35,
-        communityOptOut: true,
-        income: [incomeObject],
-        investments: [investmentObject, houseInvestmentObject],
-        expenses: [expenseObject, secondExpenseObject],
-        liabilities: [liabilitiesObject]
-      })
-      .then(() => {
-        callback(response)
-      })
-      .catch((error: any) => console.error(error))
-  } catch (e) {
-    console.error(e)
+    await setDoc(doc(db, 'user', uid), {
+      signedUpDate: new Date(Date.now()).toISOString(),
+      currency: 'USD',
+      age: 35,
+      communityOptOut: true,
+      income: [incomeObject],
+      investments: [investmentObject, houseInvestmentObject],
+      expenses: [expenseObject, secondExpenseObject],
+      liabilities: [liabilitiesObject]
+    })
+    callback(response)
+  } catch (error: any) {
+    console.error(error)
   }
 }
+
 export async function firebaseVerifyEmail(email: string, password: string) {
   try {
     const result = await firebaseSignIn(email, password)
     if (result && result.authObject) {
-      await result.authObject.user.sendEmailVerification()
+      await sendEmailVerification(result.authObject.user)
       return { error: false, text: 'All OK' }
     } else return { error: true, text: result.error }
   } catch (error) {

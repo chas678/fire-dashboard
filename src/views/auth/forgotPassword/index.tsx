@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from 'hooks/auth'
 import { isValidEmail } from 'helpers/utils'
 import { SIGNIN } from 'routes'
-import { history } from 'helpers/history'
 
 import {
   ForgotPasswordContainer,
@@ -13,6 +13,7 @@ import {
 } from 'views/auth/forgotPassword/style'
 
 const ForgotPassword: React.FC = () => {
+  const navigate = useNavigate()
   const { resetPassword } = useAuthStore()
 
   const [state, setState] = useState<any>({
@@ -56,7 +57,7 @@ const ForgotPassword: React.FC = () => {
         />
         <ForgotPasswordButton onClick={() => handleResetPassword()}>Reset Password</ForgotPasswordButton>
         <Options style={{ marginTop: '2rem' }}>
-          <div style={{ flex: 1 }} onClick={() => history.push(SIGNIN)}>
+          <div style={{ flex: 1 }} onClick={() => navigate(SIGNIN)}>
             Back to Sign In
           </div>
         </Options>

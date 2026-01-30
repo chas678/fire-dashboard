@@ -2,28 +2,20 @@ import React, { useState } from 'react'
 import { DashboardContainer, TitleRow, StatsRow, DashboardContent } from 'style'
 import { useApplicationStore } from 'hooks/application'
 import { IncomeRow } from 'views/income/style'
-import Tooltip from '@material-ui/core/Tooltip'
+import Tooltip from '@mui/material/Tooltip'
 import { formatNumber, formatPercentage } from 'helpers/utils'
 import { icon } from 'assets'
 import { CURRENCY_CODES } from 'helpers/const'
 import FinancialBox from 'components/financialBox'
 import FinanceCard from 'components/financeCard'
 import { InvestmentObject } from 'types'
-import Backdrop from '@material-ui/core/Backdrop'
-import CircularProgress from '@material-ui/core/CircularProgress'
+import Backdrop from '@mui/material/Backdrop'
+import CircularProgress from '@mui/material/CircularProgress'
 import MobileMenu from 'components/mobileMenu'
 
 const Investments: React.FC = () => {
-  const {
-    thisYear,
-    totalAssets,
-    currency,
-    investments,
-    age,
-    addNewInvestment,
-    editInvestmentArray,
-    loading
-  } = useApplicationStore()
+  const { thisYear, totalAssets, currency, investments, age, addNewInvestment, editInvestmentArray, loading } =
+    useApplicationStore()
 
   const defaultInvestment: InvestmentObject = {
     open: false,

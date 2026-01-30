@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from 'hooks/auth'
 import { SignInContainer, SignInBox, StyledInput, SignInButton, Options } from 'views/auth/signin/style'
 import { SIGNUP, FORGOTPASSWORD } from 'routes'
-import { history } from 'helpers/history'
 import { isValidEmail } from 'helpers/utils'
 
 const SignIn: React.FC = () => {
+  const navigate = useNavigate()
   const { signInWithFirebase, signInAnonymously, errorMessage, setErrorMessage } = useAuthStore()
 
   const [state, setState] = useState<any>({
@@ -59,10 +60,10 @@ const SignIn: React.FC = () => {
           Try Anonymously
         </SignInButton>
         <Options style={{ marginTop: '2rem' }}>
-          <div style={{ flex: 1 }} onClick={() => history.push(SIGNUP)}>
+          <div style={{ flex: 1 }} onClick={() => navigate(SIGNUP)}>
             Sign Up
           </div>
-          <div style={{ flex: 1 }} onClick={() => history.push(FORGOTPASSWORD)}>
+          <div style={{ flex: 1 }} onClick={() => navigate(FORGOTPASSWORD)}>
             Forgot Password?
           </div>
         </Options>

@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from 'hooks/auth'
 import { isValidEmail } from 'helpers/utils'
 import { SIGNIN } from 'routes'
-import { history } from 'helpers/history'
 
 import { SignUpContainer, SignUpBox, StyledInput, SignUpButton, Options } from 'views/auth/signup/style'
 
 const SignUp: React.FC = () => {
+  const navigate = useNavigate()
   const { signUpWithFirebase, errorMessage, setErrorMessage } = useAuthStore()
 
   const [state, setState] = useState<any>({
@@ -69,7 +70,7 @@ const SignUp: React.FC = () => {
           <p>A verification email has been sent to your email address. Once verified you will be able to sign in.</p>
         )}
         <Options style={{ marginTop: '2rem' }}>
-          <div style={{ flex: 1 }} onClick={() => history.push(SIGNIN)}>
+          <div style={{ flex: 1 }} onClick={() => navigate(SIGNIN)}>
             Already have an account? Sign In
           </div>
         </Options>

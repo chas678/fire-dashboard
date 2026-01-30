@@ -1,6 +1,9 @@
 import { useState } from 'react'
-import * as firebase from 'firebase/app'
+import { useNavigate } from 'react-router-dom'
+import { auth as firebaseAuthInstance } from 'helpers/firebase'
 import { analytics } from 'helpers/firebase'
+import { onIdTokenChanged } from 'firebase/auth'
+import { setUserId, setUserProperties } from 'firebase/analytics'
 import {
   firebaseSignIn,
   firebaseSignInAnonymously,
@@ -10,7 +13,6 @@ import {
   firebaseCreateUserObject
 } from 'helpers/firebaseAuth'
 import { DASHBOARD, HOME } from 'routes'
-import { history } from 'helpers/history'
 
 interface AuthenticationState {
   auth: any
@@ -20,6 +22,7 @@ interface AuthenticationState {
 }
 
 export function useAuthStore() {
+  const navigate = useNavigate()
   const authenticationObject: any = localStorage.getItem('authUser')
   const jsonAuthenticationObject = authenticationObject && JSON.parse(authenticationObject)
   const email = jsonAuthenticationObject && jsonAuthenticationObject.email
@@ -37,16 +40,16 @@ export function useAuthStore() {
           email: authObject.user.email ? authObject.user.email : ''
         }
         localStorage.setItem('authUser', authResponse.auth)
-        history.push(DASHBOARD)
+        navigate(DASHBOARD)
       }
     }
   }
 
-  firebase.auth().onIdTokenChanged((user) => {
+  onIdTokenChanged(firebaseAuthInstance, (user) => {
     if (user && user.uid) {
-      analytics.setUserId(user.uid)
+      setUserId(analytics, user.uid)
       const isCustomer = user.uid !== 'MgOsCSmlrgcdmrzQ67fRCGPtY0G3' ? 'yes' : 'no'
-      analytics.setUserProperties({ customer: isCustomer })
+      setUserProperties(analytics, { customer: isCustomer })
 
       const email = user.email
       const uid = user.uid
@@ -115,7 +118,7 @@ export function useAuthStore() {
   function signOut() {
     firebaseSignOut().then(() => {
       localStorage.removeItem('authUser')
-      history.push(HOME)
+      navigate(HOME)
     })
   }
 

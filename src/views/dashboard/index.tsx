@@ -28,30 +28,30 @@ import {
 } from 'views/dashboard/style'
 import { icon } from 'assets'
 import { formatNumber } from 'helpers/utils'
-import InputAdornment from '@material-ui/core/InputAdornment'
-import TextField from '@material-ui/core/TextField'
-import FormControl from '@material-ui/core/FormControl'
-import Select from '@material-ui/core/Select'
-import InputLabel from '@material-ui/core/InputLabel'
-import Backdrop from '@material-ui/core/Backdrop'
-import CircularProgress from '@material-ui/core/CircularProgress'
-import Badge from '@material-ui/core/Badge'
-import Typography from '@material-ui/core/Typography'
-import MenuItem from '@material-ui/core/MenuItem'
-import Dialog from '@material-ui/core/Dialog'
-import DialogContent from '@material-ui/core/DialogContent'
-import DialogContentText from '@material-ui/core/DialogContentText'
-import DialogTitle from '@material-ui/core/DialogTitle'
-import Table from '@material-ui/core/Table'
-import TableBody from '@material-ui/core/TableBody'
-import TableCell from '@material-ui/core/TableCell'
-import TableContainer from '@material-ui/core/TableContainer'
-import TableHead from '@material-ui/core/TableHead'
-import TableRow from '@material-ui/core/TableRow'
-import Paper from '@material-ui/core/Paper'
-import InfoIcon from '@material-ui/icons/Info'
-import { Tooltip as MaterialTooltip } from '@material-ui/core'
-import CloseIcon from '@material-ui/icons/Close'
+import InputAdornment from '@mui/material/InputAdornment'
+import TextField from '@mui/material/TextField'
+import FormControl from '@mui/material/FormControl'
+import Select from '@mui/material/Select'
+import InputLabel from '@mui/material/InputLabel'
+import Backdrop from '@mui/material/Backdrop'
+import CircularProgress from '@mui/material/CircularProgress'
+import Badge from '@mui/material/Badge'
+import Typography from '@mui/material/Typography'
+import MenuItem from '@mui/material/MenuItem'
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import Paper from '@mui/material/Paper'
+import InfoIcon from '@mui/icons-material/Info'
+import { Tooltip as MaterialTooltip } from '@mui/material'
+import CloseIcon from '@mui/icons-material/Close'
 import MobileMenu from 'components/mobileMenu'
 
 const Dashboard: React.FC = () => {
@@ -213,7 +213,7 @@ const Dashboard: React.FC = () => {
           color="secondary"
           badgeContent={testsFailing()}
           style={{ marginLeft: 'auto', cursor: 'pointer' }}
-          onClick={(event: any) => setHealthCheck(true)}
+          onClick={() => setHealthCheck(true)}
         >
           <Typography
             style={{
@@ -271,27 +271,24 @@ const Dashboard: React.FC = () => {
                     <TableCell component="th" scope="row">
                       Not Reliant on Credit
                     </TableCell>
+                    <TableCell align="center">{'Income > Expenses'}</TableCell>
+
                     <TableCell align="center">
-                      {'Income > Expenses'}
+                      {monthlyIncome > monthlyExpenses
+                        ? `${CURRENCY_CODES[currency].symbol}${monthlyIncome - monthlyExpenses} spare monthly income`
+                        : `${CURRENCY_CODES[currency].symbol}${
+                            monthlyExpenses - monthlyIncome
+                          } excess monthly expenses`}
                     </TableCell>
 
-                      <TableCell align="center">
-                        {monthlyIncome > monthlyExpenses
-                          ? `${CURRENCY_CODES[currency].symbol}${monthlyIncome - monthlyExpenses} spare monthly income`
-                          : `${CURRENCY_CODES[currency].symbol}${
-                              monthlyExpenses - monthlyIncome
-                            } excess monthly expenses`}
-                      </TableCell>
-
-                      <TableCell align="center">
-                        {monthlyIncomeTest && (
-                          <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
-                        )}
-                        {!monthlyIncomeTest && (
-                          <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
-                        )}
-                      </TableCell>
-
+                    <TableCell align="center">
+                      {monthlyIncomeTest && (
+                        <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
+                      )}
+                      {!monthlyIncomeTest && (
+                        <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
+                      )}
+                    </TableCell>
 
                     <TableCell align="center">
                       <MaterialTooltip
@@ -312,20 +309,16 @@ const Dashboard: React.FC = () => {
                     </TableCell>
                     <TableCell align="center">{`No debt >4% p.a`}</TableCell>
 
+                    <TableCell align="center">{calculateDebtAboveThreshold()} high interest debt(s)</TableCell>
 
-                      <TableCell align="center">{calculateDebtAboveThreshold()} high interest debt(s)</TableCell>
-
-
-
-                      <TableCell align="center">
-                        {highInterestDebtTest && (
-                          <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
-                        )}
-                        {!highInterestDebtTest && (
-                          <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
-                        )}
-                      </TableCell>
-
+                    <TableCell align="center">
+                      {highInterestDebtTest && (
+                        <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
+                      )}
+                      {!highInterestDebtTest && (
+                        <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
+                      )}
+                    </TableCell>
 
                     <TableCell align="center">
                       <MaterialTooltip
@@ -346,20 +339,18 @@ const Dashboard: React.FC = () => {
                     <TableCell component="th" scope="row">
                       Emergency Fund
                     </TableCell>
-                     <TableCell align="center">{`>6 months`}</TableCell>
+                    <TableCell align="center">{`>6 months`}</TableCell>
 
-                   <TableCell align="center">{emergencyFundCoverage} months</TableCell>
+                    <TableCell align="center">{emergencyFundCoverage} months</TableCell>
 
-
-                      <TableCell align="center">
-                        {emergencyFundTest && (
-                          <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
-                        )}
-                        {!emergencyFundTest && (
-                          <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
-                        )}
-                      </TableCell>
-
+                    <TableCell align="center">
+                      {emergencyFundTest && (
+                        <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
+                      )}
+                      {!emergencyFundTest && (
+                        <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
+                      )}
+                    </TableCell>
 
                     <TableCell align="center">
                       <MaterialTooltip
@@ -383,22 +374,18 @@ const Dashboard: React.FC = () => {
                     </TableCell>
                     <TableCell align="center">{`No investment fees >1% p.a`}</TableCell>
 
+                    <TableCell align="center">
+                      {calculateInvestmentFeeAboveThreshold()} high investment fee(s)
+                    </TableCell>
 
-                      <TableCell align="center">
-                        {calculateInvestmentFeeAboveThreshold()} high investment fee(s)
-                      </TableCell>
-
-
-
-                      <TableCell align="center">
-                        {highInvestmentFeeTest && (
-                          <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
-                        )}
-                        {!highInvestmentFeeTest && (
-                          <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
-                        )}
-                      </TableCell>
-
+                    <TableCell align="center">
+                      {highInvestmentFeeTest && (
+                        <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
+                      )}
+                      {!highInvestmentFeeTest && (
+                        <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
+                      )}
+                    </TableCell>
 
                     <TableCell align="center">
                       <MaterialTooltip
@@ -423,14 +410,10 @@ const Dashboard: React.FC = () => {
 
                     <TableCell align="center">{savingsRate.toFixed(0) + '%'}</TableCell>
 
-                      <TableCell align="center">
-                        {savingsRateTest && (
-                          <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
-                        )}
-                        {!savingsRateTest && (
-                          <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
-                        )}
-                      </TableCell>
+                    <TableCell align="center">
+                      {savingsRateTest && <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />}
+                      {!savingsRateTest && <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />}
+                    </TableCell>
 
                     <TableCell align="center">
                       <MaterialTooltip
@@ -455,24 +438,22 @@ const Dashboard: React.FC = () => {
 
                     <TableCell align="center">{income.length} Income Stream(s)</TableCell>
 
-
-                      <TableCell align="center">
-                        {multipleIncomeTest && (
-                          <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
-                        )}
-                        {!multipleIncomeTest && (
-                          <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
-                        )}
-                      </TableCell>
-
+                    <TableCell align="center">
+                      {multipleIncomeTest && (
+                        <img src={icon.tick} style={{ width: '30px', height: '30px' }} alt="tick" />
+                      )}
+                      {!multipleIncomeTest && (
+                        <img src={icon.fail} style={{ width: '30px', height: '30px' }} alt="fail" />
+                      )}
+                    </TableCell>
 
                     <TableCell align="center">
                       <MaterialTooltip
                         title={
                           <span style={{ fontSize: '130%' }}>
                             Multiple income streams diversify your risk away from your primary salary. Extra income
-                            streams could include your partner's salary, rental property income, side business revenue
-                            etc.
+                            streams could include your partner&apos;s salary, rental property income, side business
+                            revenue etc.
                           </span>
                         }
                       >
@@ -487,13 +468,33 @@ const Dashboard: React.FC = () => {
         </Dialog>
       </TitleRow>
 
-      <StatsRow><div>Welcome to your dashboard. Head over to your <Link to="/income" style={{ color: 'blue', textDecoration: 'underline' }}>income</Link> to add your current and future salary. Then add any <Link to="/expenses" style={{ color: 'blue', textDecoration: 'underline' }}>expenses</Link> (including inflation and expected future expenses...e.g. kids). Afterwards, add your <Link to="/assets" style={{ color: 'blue', textDecoration: 'underline' }}>assets</Link> (e.g. property) and <Link to="/liabilities" style={{ color: 'blue', textDecoration: 'underline' }}>liabilities (e.g. student loans or mortgages)</Link> to calculate net worth.</div></StatsRow>
+      <StatsRow>
+        <div>
+          Welcome to your dashboard. Head over to your{' '}
+          <Link to="/income" style={{ color: 'blue', textDecoration: 'underline' }}>
+            income
+          </Link>{' '}
+          to add your current and future salary. Then add any{' '}
+          <Link to="/expenses" style={{ color: 'blue', textDecoration: 'underline' }}>
+            expenses
+          </Link>{' '}
+          (including inflation and expected future expenses...e.g. kids). Afterwards, add your{' '}
+          <Link to="/assets" style={{ color: 'blue', textDecoration: 'underline' }}>
+            assets
+          </Link>{' '}
+          (e.g. property) and{' '}
+          <Link to="/liabilities" style={{ color: 'blue', textDecoration: 'underline' }}>
+            liabilities (e.g. student loans or mortgages)
+          </Link>{' '}
+          to calculate net worth.
+        </div>
+      </StatsRow>
       <MetricsRow>
         <MetricCard
           onClick={() => {
             setSelectedChart('worth')
             const element = document.getElementById('chart')
-            if(element) {
+            if (element) {
               element.scrollIntoView()
             }
           }}
@@ -532,7 +533,7 @@ const Dashboard: React.FC = () => {
           onClick={() => {
             setSelectedChart('assets')
             const element = document.getElementById('chart')
-            if(element) {
+            if (element) {
               element.scrollIntoView()
             }
           }}
@@ -569,7 +570,7 @@ const Dashboard: React.FC = () => {
           onClick={() => {
             setSelectedChart('fire')
             const element = document.getElementById('chart')
-            if(element) {
+            if (element) {
               element.scrollIntoView()
             }
           }}
@@ -726,14 +727,12 @@ const Dashboard: React.FC = () => {
                     dataKey="assets"
                     name={`Assets (${CURRENCY_CODES[currency].symbol}'000)`}
                     stroke="#82ca9d"
-                    forma
                   />
                   <Line
                     type="monotone"
                     dataKey="networth"
                     name={`Net Worth (${CURRENCY_CODES[currency].symbol}'000)`}
                     stroke="black"
-                    forma
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -833,7 +832,6 @@ const Dashboard: React.FC = () => {
                     dataKey="expenses"
                     name={`Yearly Expenses (${CURRENCY_CODES[currency].symbol}'000)`}
                     stroke="#82ca9d"
-                    forma
                   />
                 </LineChart>
               </ResponsiveContainer>

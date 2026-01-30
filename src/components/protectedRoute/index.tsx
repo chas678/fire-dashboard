@@ -1,26 +1,27 @@
-import React from "react";
-import { Route, RouteProps, Redirect } from "react-router-dom";
+import { Navigate } from 'react-router-dom'
 
-export interface ProtectedRouteProps extends RouteProps {
-  isAuthenticated: boolean;
-  isAllowed: boolean;
-  restrictedPath: string;
-  authenticationPath: string;
+/* eslint-disable react/prop-types */
+export interface ProtectedRouteProps {
+  isAuthenticated: boolean
+  isAllowed: boolean
+  restrictedPath: string
+  authenticationPath: string
+  children: React.ReactNode
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = props => {
-  let redirectPath = "";
-  if (!props.isAuthenticated) {
-    redirectPath = props.authenticationPath;
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  isAuthenticated,
+  isAllowed,
+  restrictedPath,
+  authenticationPath,
+  children
+}) => {
+  if (!isAuthenticated) {
+    return <Navigate to={authenticationPath} replace />
   }
-  if (props.isAuthenticated && !props.isAllowed) {
-    redirectPath = props.restrictedPath;
+  if (isAuthenticated && !isAllowed) {
+    return <Navigate to={restrictedPath} replace />
   }
 
-  if (redirectPath) {
-    const renderComponent = () => <Redirect to={{ pathname: redirectPath }} />;
-    return <Route {...props} component={renderComponent} render={undefined} />;
-  } else {
-    return <Route {...props} />;
-  }
-};
+  return <>{children}</>
+}

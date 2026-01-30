@@ -1,68 +1,63 @@
 import React from 'react'
-import { withStyles, createStyles, Theme } from '@material-ui/core/styles'
-import Button from '@material-ui/core/Button'
-import Dialog from '@material-ui/core/Dialog'
-import MuiDialogTitle from '@material-ui/core/DialogTitle'
-import MuiDialogContent from '@material-ui/core/DialogContent'
-import MuiDialogActions from '@material-ui/core/DialogActions'
-import IconButton from '@material-ui/core/IconButton'
-import CloseIcon from '@material-ui/icons/Close'
-import Typography from '@material-ui/core/Typography'
-
-const styles = ({ palette, spacing }: Theme) =>
-  createStyles({
-    root: {
-      margin: 0,
-      padding: spacing(2),
-      userSelect: 'none'
-    },
-    closeButton: {
-      position: 'absolute',
-      right: spacing(1),
-      top: spacing(1),
-      color: palette.grey[500]
-    }
-  })
+import { styled } from '@mui/material/styles'
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import MuiDialogTitle from '@mui/material/DialogTitle'
+import MuiDialogContent from '@mui/material/DialogContent'
+import MuiDialogActions from '@mui/material/DialogActions'
+import IconButton from '@mui/material/IconButton'
+import CloseIcon from '@mui/icons-material/Close'
+import Typography from '@mui/material/Typography'
 
 interface DialogTitleProps {
-  children: any
-  classes: any
-  onClose: any
+  children: React.ReactNode
+  onClose?: () => void
 }
 
-const DialogTitle = withStyles(styles)((props: DialogTitleProps) => {
-  const { children, classes, onClose, ...other } = props
+const StyledDialogTitle = styled(MuiDialogTitle)(({ theme }) => ({
+  margin: 0,
+  padding: theme.spacing(2),
+  userSelect: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between'
+}))
+
+const StyledIconButton = styled(IconButton)(({ theme }) => ({
+  position: 'absolute',
+  right: theme.spacing(1),
+  top: theme.spacing(1),
+  color: theme.palette.grey[500]
+}))
+
+const DialogTitle: React.FC<DialogTitleProps> = ({ children, onClose, ...other }) => {
   return (
-    <MuiDialogTitle disableTypography className={classes.root} {...other}>
+    <StyledDialogTitle {...other}>
       <Typography variant="h6">{children}</Typography>
       {onClose ? (
-        <IconButton aria-label="close" className={classes.closeButton} onClick={onClose}>
+        <StyledIconButton aria-label="close" onClick={onClose}>
           <CloseIcon />
-        </IconButton>
+        </StyledIconButton>
       ) : null}
-    </MuiDialogTitle>
+    </StyledDialogTitle>
   )
-})
+}
 
-const DialogContent = withStyles((theme) => ({
-  root: {
-    padding: theme.spacing(2)
-  }
-}))(MuiDialogContent)
+const DialogContent = styled(MuiDialogContent)(({ theme }) => ({
+  padding: theme.spacing(2)
+}))
 
-const DialogActions = withStyles((theme) => ({
-  root: {
-    margin: 0,
-    padding: theme.spacing(1)
-  }
-}))(MuiDialogActions)
+const DialogActions = styled(MuiDialogActions)(({ theme }) => ({
+  margin: 0,
+  padding: theme.spacing(1)
+}))
 
 interface CustomDialogProps {
   open: boolean
   handleClose: () => void
   handleSave: () => void
   title: string
-  children: any
+  children: React.ReactNode
   buttonText?: string
 }
 

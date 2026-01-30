@@ -57,7 +57,11 @@ export const SignInButton = styled.button`
 `
 
 export const Options = styled.div`
-  font-family: Open Sans, 'Helvetica', Arial, sans-serif;
+  font-family:
+    Open Sans,
+    'Helvetica',
+    Arial,
+    sans-serif;
   width: 100%;
   display: flex;
   margin-top: 1rem;
